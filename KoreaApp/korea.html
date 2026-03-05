@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首爾自由行</title>
+    <style>
+        /* --- 基礎設定：科技光暈背景 --- */
+        body {
+            background-color: #E5E5EA; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; padding: 0; color: #1C1C1E;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            width: 100%; max-width: 400px; min-height: 100vh;
+            margin: 0 auto; position: relative; 
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(210, 100%, 95%, 1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(190, 100%, 92%, 1) 0px, transparent 50%);
+            box-shadow: 0 0 20px rgba(0,0,0,0.15); overflow-x: hidden;
+        }
+
+        .page { display: none; width: 100%; min-height: 100vh; padding-bottom: 40px; }
+        #home-page { display: block; padding: 25px; box-sizing: border-box; }
+
+        .home-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-top: 10px; }
+        .home-header-icon { width: 24px; font-size: 24px; color: #8E8E93; cursor: pointer; }
+        .home-header h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 1px; flex: 1; text-align: center; color: #1C1C1E; }
+        
+        .section-title { font-size: 12px; font-weight: 800; margin-bottom: 15px; color: #8E8E93; letter-spacing: 2px; }
+
+        /* --- ✨ 核心：毛玻璃卡片模組 --- */
+        .glass-card, .flight-card, .day-overview-card {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+
+        .flight-card { border-radius: 20px; padding: 25px; margin-bottom: 35px; }
+        .flight-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 15px; margin-bottom: 20px; }
+        .flight-airline { font-size: 12px; color: #8E8E93; font-weight: 600; letter-spacing: 1px; }
+        .flight-number { font-size: 20px; font-weight: 900; color: #1C1C1E; letter-spacing: 1px; }
+        .flight-route { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .airport-code { font-size: 32px; font-weight: 800; color: #1C1C1E; letter-spacing: 1px; }
+        .airport-name { font-size: 13px; color: #8E8E93; margin-top: 4px; }
+        .flight-times { display: flex; justify-content: space-between; font-size: 13px; color: #8E8E93; font-weight: 600; }
+
+        .day-overview-card {
+            border-radius: 18px; padding: 20px; margin-bottom: 15px; cursor: pointer; transition: 0.2s;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .day-overview-card:hover { background: rgba(255, 255, 255, 0.8); transform: translateY(-2px); }
+        .day-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; color: #1C1C1E; }
+        .day-subtitle { font-size: 13px; color: #8E8E93; line-height: 1.4; }
+
+        /* --- 詳細頁 --- */
+        .typo-header { padding: 60px 25px 30px 25px; position: relative; }
+        .nav-bar { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .back-btn { font-size: 22px; color: #1C1C1E; text-decoration: none; font-weight: bold; cursor: pointer; }
+        .page-tag { font-size: 14px; font-weight: 800; color: #1C1C1E; letter-spacing: 1px; }
+        .day-header-text h1 { margin: 0 0 8px 0; font-size: 32px; font-weight: 900; letter-spacing: 1px; color: #1C1C1E; }
+        .day-header-text p { margin: 0; color: #8E8E93; font-size: 13px; font-weight: 600; letter-spacing: 0.5px; }
+
+        .content-area { padding: 10px 25px 40px 25px; }
+
+        .timeline { border-left: 2px solid rgba(0,0,0,0.08); margin-left: 10px; padding-left: 25px; }
+        .timeline-item { position: relative; margin-bottom: 30px; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -32px; top: 20px; width: 10px; height: 10px; border-radius: 50%;
+            background-color: #1C1C1E; border: 3px solid #FFF; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .timeline-section-title { color: #8E8E93; font-size: 12px; font-weight: 800; margin: 40px 0 20px -10px; letter-spacing: 1.5px; }
+
+        .glass-card { border-radius: 18px; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .glass-card-secondary { background: rgba(255, 255, 255, 0.3); border: 1px dashed #C7C7CC; box-shadow: none; }
+        .loc-info { flex: 1; padding-right: 15px; }
+        
+        .time-tag { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; font-weight: 800; background: rgba(3, 199, 90, 0.15); color: #02a349; }
+        .close-time { display: inline-block; font-size: 11px; font-weight: bold; color: #FF9500; border: 1px solid rgba(255, 149, 0, 0.3); padding: 1px 5px; border-radius: 4px; margin-left: 6px; vertical-align: middle; background: rgba(255, 149, 0, 0.05); }
+
+        .loc-info h3 { margin: 0 0 6px 0; font-size: 17px; color: #1C1C1E; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+        .loc-info p { margin: 0; font-size: 13px; color: #666; line-height: 1.6; }
+        
+        .highlight-text { color: #1C1C1E; font-weight: bold; background: rgba(0, 0, 0, 0.05); padding: 2px 4px; border-radius: 4px; }
+        .strategy-text { color: #D13B3B; font-weight: bold; background: rgba(209, 59, 59, 0.1); padding: 2px 4px; border-radius: 4px; }
+        .recommend-list { margin: 8px 0 0 0; padding-left: 20px; font-size: 12px; color: #555; line-height: 1.5; }
+        .recommend-list li { margin-bottom: 4px; }
+
+        .pill-btn {
+            background-color: rgba(255, 255, 255, 0.8); color: #1C1C1E; padding: 10px 18px; border-radius: 20px; text-decoration: none; 
+            font-size: 13px; font-weight: 700; border: 1px solid rgba(0,0,0,0.05); transition: 0.2s; cursor: pointer; text-align: center; white-space: nowrap;
+        }
+        .pill-btn.primary { background-color: #1C1C1E; color: #FFFFFF; border: none; } 
+        .pill-btn.naver { background-color: rgba(3, 199, 90, 0.15); color: #02a349; border: none;} 
+        .btn-group { display: flex; gap: 8px; flex-direction: column; }
+        .btn-group-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;}
+        .btn-group-row .pill-btn { padding: 6px 12px; font-size: 11px; }
+
+        /* Day 6 專用選項卡片 */
+        .option-card { display: block; margin-bottom: 12px; padding: 15px 20px; border-radius: 16px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,1); }
+        .option-card h4 { margin: 0 0 5px 0; font-size: 15px; color: #1C1C1E; }
+        .option-card p { margin: 0 0 10px 0; font-size: 12px; color: #666; line-height: 1.4; }
+
+        /* ================= Modal 樣式 ================= */
+        .order-modal, .map-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; }
+        .order-modal { background: rgba(242, 242, 247, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); animation: slideUp 0.3s ease-out forwards; }
+        .map-modal { background-color: rgba(0,0,0,0.7); justify-content: center; align-items: center; backdrop-filter: blur(10px); z-index: 200; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        #menu-view { display: flex; flex-direction: column; height: 100%; }
+        .order-header { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .order-header h2 { margin: 0; font-size: 18px; color: #1C1C1E; }
+        .close-order, .close-map { font-size: 24px; color: #8E8E93; cursor: pointer; font-weight: bold; }
+        
+        .menu-list { padding: 20px; flex: 1; overflow-y: auto; }
+        .menu-item { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .menu-text h4 { margin: 0 0 5px 0; font-size: 16px; color: #1C1C1E; }
+        .menu-text p { margin: 0 0 5px 0; font-size: 12px; color: #8E8E93; }
+        .menu-text .price { margin: 0; font-size: 13px; color: #1C1C1E; font-weight: bold; }
+        .counter { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.04); padding: 5px; border-radius: 20px; }
+        .cnt-btn { width: 28px; height: 28px; border-radius: 50%; background: #FFF; color: #1C1C1E; border: 1px solid rgba(0,0,0,0.05); font-size: 16px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+        .cnt-num { font-size: 16px; font-weight: bold; width: 20px; text-align: center; color: #1C1C1E; }
+
+        .confirm-bar { padding: 20px; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border-top: 1px solid rgba(0,0,0,0.05); flex-shrink: 0; padding-bottom: 30px; }
+        .confirm-btn { width: 100%; padding: 16px; border-radius: 12px; background-color: #1C1C1E; color: #FFFFFF; font-size: 16px; font-weight: 800; border: none; cursor: pointer; }
+
+        .waiter-view { display: none; background-color: #FFFFFF; color: #000000; height: 100%; padding: 40px 25px; box-sizing: border-box; flex-direction: column; }
+        .waiter-msg { font-size: 20px; font-weight: 800; border-bottom: 3px solid #000; padding-bottom: 15px; margin-bottom: 30px; flex-shrink: 0; }
+        .waiter-scroll { flex: 1; overflow-y: auto; }
+        .waiter-item { font-size: 32px; font-weight: 900; margin-bottom: 20px; display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .waiter-back { background: #F2F2F7; border: none; padding: 15px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; flex-shrink: 0; margin-bottom: 20px; }
+
+        .map-modal-content { position: relative; width: 90%; max-width: 400px; }
+        .map-modal-content img { width: 100%; border-radius: 16px; display: block; border: 1px solid rgba(255,255,255,0.2); }
+        .close-map { position: absolute; top: -40px; right: 0; color: #FFF; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div id="home-page" class="page">
+            <div class="home-header">
+                <div class="home-header-icon"></div>
+                <h2>首爾之旅</h2>
+                <div class="home-header-icon"></div>
+            </div>
+
+            <div class="flight-card">
+                <div class="flight-header">
+                    <div class="flight-airline">EVA AIR · OUTBOUND</div>
+                    <div class="flight-number">BR 160</div>
+                </div>
+                <div class="flight-route">
+                    <div><div class="airport-code">TPE</div><div class="airport-name">桃園 T2</div></div>
+                    <div style="font-size: 20px; color: #D1D1D6;">➔</div>
+                    <div style="text-align: right;"><div class="airport-code">ICN</div><div class="airport-name">仁川 T1</div></div>
+                </div>
+                <div class="flight-times">
+                    <div>3/9 (一) 15:15 出發</div>
+                    <div>18:45 抵達</div>
+                </div>
+            </div>
+
+            <div class="section-title">ITINERARY</div>
+
+            <div class="day-overview-card" onclick="openPage('day1-page')">
+                <div><div class="day-title">Day 1：抵達與初探</div><div class="day-subtitle">3/9 (一) · AREX交通、豚壽百</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+            <div class="day-overview-card" onclick="openPage('day2-page')">
+                <div><div class="day-title">Day 2：弘大</div><div class="day-subtitle">3/10 (二) · 釜飯、小章魚、潮牌</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+            <div class="day-overview-card" onclick="openPage('day3-page')">
+                <div><div class="day-title">Day 3：聖水洞</div><div class="day-subtitle">3/11 (三) · Matin Kim、烤肉、香氛</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+            <div class="day-overview-card" onclick="openPage('day4-page')">
+                <div><div class="day-title">Day 4：景福宮與北村</div><div class="day-subtitle">3/12 (四) · 韓服、貝果、廣藏市場</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+            <div class="day-overview-card" onclick="openPage('day5-page')">
+                <div><div class="day-title">Day 5：汝矣島與明洞</div><div class="day-subtitle">3/13 (五) · 現代百貨、Outlet、明洞</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+            <div class="day-overview-card" onclick="openPage('day6-page')">
+                <div><div class="day-title">Day 6：江南與終極大餐</div><div class="day-subtitle">3/14 (六) · 星空圖書館、晚餐抉擇</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+            <div class="day-overview-card" onclick="openPage('day7-page')">
+                <div><div class="day-title">Day 7：首爾自由探索</div><div class="day-subtitle">3/15 (日) · Free Style</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+            <div class="day-overview-card" onclick="openPage('day8-page')">
+                <div><div class="day-title">Day 8：滿載而歸</div><div class="day-subtitle">3/16 (一) · 前往機場、賦歸</div></div>
+                <div style="color: #A1A1A6; font-weight: bold;">〉</div>
+            </div>
+        </div>
+
+        <div id="day1-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar"><div class="back-btn" onclick="openPage('home-page')">〈</div><div class="page-tag">DAY 1</div><div style="width: 22px;"></div></div>
+                <div class="day-header-text"><h1>機場交通與飯店</h1><p>3/9 (一) · ARRIVAL & DINNER</p></div>
+            </div>
+            <div class="content-area">
+                <div class="timeline">
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">19:30</div><h3>搭乘 AREX 機場快線 <span class="close-time">末班 23:30</span></h3><p>尋找指示牌 <span class="highlight-text">공항철도(일반)</span><br>⚠️ 記得搭「普通車（站站停）」！</p></div></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">20:30</div><h3>弘大美居大使飯店</h3><p>從弘大 9 號出口步行抵達，放好行李準備吃晚餐！</p></div><a href="https://map.naver.com/p/search/머큐어%20앰배서더%20서울%20홍대" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">21:00</div><h3>豚壽百 豬肉湯飯 <span class="close-time">24小時營業</span></h3><p>24小時營業，弘大必吃！</p></div><a href="https://map.naver.com/p/search/돈수백%20홍대직영점" target="_blank" class="pill-btn naver">導航</a></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day2-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar"><div class="back-btn" onclick="openPage('home-page')">〈</div><div class="page-tag">DAY 2</div><div style="width: 22px;"></div></div>
+                <div class="day-header-text"><h1>弘大</h1><p>3/10 (二) · BRUNCH & SHOPPING</p></div>
+            </div>
+            <div class="content-area">
+                <div class="timeline">
+                    <div class="timeline-section-title">MORNING</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">11:30</div><h3>Solsot 釜飯 <span class="close-time">營業至 21:00</span></h3><p>剛開門去最不用排隊</p></div><div class="btn-group"><div class="pill-btn primary" onclick="openOrderModal()">Menu</div><a href="https://map.naver.com/p/search/솔솥%20연남점" target="_blank" class="pill-btn naver">導航</a></div></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">12:30</div><h3>橡子漫畫 (연남店)</h3><p>畫似顏繪四宮格</p></div><a href="https://map.naver.com/p/search/도토리캐리커쳐%20연남" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">13:30</div><h3>이터널로그 홍대</h3><p>Y2K 復古拍貼機</p></div><a href="https://map.naver.com/p/search/이터널로그%20홍대" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    
+                    <div class="timeline-section-title">AFTERNOON</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">14:30</div><h3>大採購：潮牌</h3><p>Covernat ➔ adidas ➔ Musinsa</p></div><div class="btn-group"><div class="pill-btn primary" onclick="openMapModal()">🗺️ 路線圖</div></div></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">17:00</div><h3>回飯店充電</h3><p>丟戰利品，躺一下回血</p></div></div></div>
+                    
+                    <div class="timeline-section-title">EVENING</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">18:30</div><h3>Hongs 辣炒小章魚</h3><p>必吃海鮮八爪魚！加點魚卵炒飯。</p></div><a href="https://map.naver.com/p/search/홍스쭈꾸미%20홍대본점" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">20:00</div><h3>Colline Brunch Cafe</h3><p>草莓牛奶，吃甜點整理照片</p></div><a href="https://map.naver.com/p/search/콜린%20홍대" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card glass-card-secondary"><div class="loc-info"><div class="time-tag">21:30</div><h3>새벽 餐酒館 (彈性)</h3><p>還餓就吃馬鈴薯煎餅，飽了回飯店</p></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day3-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar"><div class="back-btn" onclick="openPage('home-page')">〈</div><div class="page-tag">DAY 3</div><div style="width: 22px;"></div></div>
+                <div class="day-header-text"><h1>聖水洞</h1><p>3/11 (三) · FASHION & BBQ</p></div>
+            </div>
+            <div class="content-area">
+                <div class="timeline">
+                    <div class="timeline-section-title">MORNING</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">10:30</div><h3>Cafe Onion 聖水店</h3><p>招牌雪山麵包。</p></div><a href="https://map.naver.com/p/search/어니언%20성수" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">11:30</div><h3>Matin Kim Seongsu</h3><p><span class="strategy-text">北側搶頭香</span></p></div><a href="https://map.naver.com/p/search/Matin%20Kim%20성수" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    
+                    <div class="timeline-section-title">AFTERNOON</div>
+                    <div class="timeline-item"><div class="glass-card" style="display: block;"><div class="loc-info" style="margin-bottom: 10px;"><div class="time-tag">12:30</div><h3>潮牌與香氛漫步</h3></div>
+                        <div class="btn-group-row">
+                            <a href="https://map.naver.com/p/search/비이커%20성수" target="_blank" class="pill-btn naver">BEAKER</a>
+                            <a href="https://map.naver.com/p/search/쿠어%20성수" target="_blank" class="pill-btn naver">COOR</a>
+                            <a href="https://map.naver.com/p/search/블루엘리펀트%20성수" target="_blank" class="pill-btn naver">BLUE ELEPHANT</a>
+                            <a href="https://map.naver.com/p/search/커버낫%20성수" target="_blank" class="pill-btn naver">Covernat</a>
+                            <a href="https://map.naver.com/p/search/르라보%20성수" target="_blank" class="pill-btn naver">Le Labo</a>
+                        </div>
+                    </div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">14:30</div><h3>聖水馬鈴薯排骨湯</h3><p><span class="strategy-text">極致錯峰</span></p></div><a href="https://map.naver.com/p/search/소문난성수감자탕" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">15:30</div><h3>戰術抽號 ＆ 喝咖啡</h3></div><div class="btn-group"><a href="https://map.naver.com/p/search/꿉당%20성수" target="_blank" class="pill-btn naver" style="font-size: 11px;">抽號: 烤黨</a><a href="https://map.naver.com/p/search/휴먼메이드%20성수" target="_blank" class="pill-btn naver" style="font-size: 11px;">咖啡: Human Made</a></div></div></div>
+                    <div class="timeline-item"><div class="glass-card" style="display: block;"><div class="loc-info" style="margin-bottom: 10px;"><div class="time-tag">16:30</div><h3>GM大樓 ＆ 補齊清單</h3></div>
+                        <div class="btn-group-row">
+                            <a href="https://map.naver.com/p/search/젠틀몬스터%20성수" target="_blank" class="pill-btn naver">GM 大樓</a>
+                            <a href="https://map.naver.com/p/search/EQL%20성수" target="_blank" class="pill-btn naver">EQL</a>
+                            <a href="https://map.naver.com/p/search/세터%20성수" target="_blank" class="pill-btn naver">SATUR</a>
+                            <a href="https://map.naver.com/p/search/코닥%20성수" target="_blank" class="pill-btn naver">Kodak</a>
+                            <a href="https://map.naver.com/p/search/무신사%20스탠다드%20성수" target="_blank" class="pill-btn naver">Musinsa</a>
+                            <a href="https://map.naver.com/p/search/아디다스%20성수" target="_blank" class="pill-btn naver">adidas</a>
+                        </div>
+                    </div></div>
+                    
+                    <div class="timeline-section-title">EVENING</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">19:00</div><h3>꿉당烤黨 (Ggupdang)</h3></div><a href="https://map.naver.com/p/search/꿉당%20성수" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">20:30</div><h3>OLIVE YOUNG 旗艦店</h3></div><a href="https://map.naver.com/p/search/올리브영%20성수" target="_blank" class="pill-btn naver">導航</a></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day4-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar"><div class="back-btn" onclick="openPage('home-page')">〈</div><div class="page-tag">DAY 4</div><div style="width: 22px;"></div></div>
+                <div class="day-header-text"><h1>景福宮與北村</h1><p>3/12 (四) · CULTURE & MARKET</p></div>
+            </div>
+            <div class="content-area">
+                <div class="timeline">
+                    <div class="timeline-section-title">MORNING</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">09:00</div><h3>線上抽號 ＆ 韓服換裝</h3><p><span class="strategy-text">首要任務</span> 準時打開 Catchtable 搶倫敦貝果號碼牌！</p></div></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">09:45</div><h3>景福宮 巡禮</h3><p>穿韓服免門票！優先拍「勤政殿」與「慶會樓」。</p></div><a href="https://map.naver.com/p/search/경복궁" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">11:30</div><h3>歸還移動 ＆ 墊胃</h3><p><span class="highlight-text">💡 動作：</span> 簡單吃個飯捲墊胃，保留戰力！</p></div></div></div>
+                    
+                    <div class="timeline-section-title">AFTERNOON</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">13:00</div><h3>北村香氛探店</h3></div><div class="btn-group"><a href="https://map.naver.com/p/search/그랑핸드%20북촌" target="_blank" class="pill-btn naver" style="font-size: 11px;">Granhand.</a><a href="https://map.naver.com/p/search/르라보%20삼청" target="_blank" class="pill-btn naver" style="font-size: 11px;">Le Labo</a></div></div></div>
+                    <div class="timeline-item"><div class="glass-card" style="display: block;"><div class="loc-info" style="padding-right: 0;"><div class="time-tag">14:30</div><h3>倫敦貝果博物館 安國店</h3><p>注意 App 叫號！<span class="highlight-text">專屬必點：</span></p>
+                        <ul class="recommend-list">
+                            <li><b>蔥乳酪貝果：</b>餡超多，強烈建議兩人分食。</li>
+                            <li><b>濃湯系列：</b>蘑菇松露，或超夠味番茄酸湯。</li>
+                            <li><b>黑巧克力 / 楓糖奶油：</b>完美飯後甜點。</li>
+                            <li><b>Brick Lane：</b>奶味較重，怕膩可跳過。</li>
+                        </ul>
+                    </div><div style="margin-top: 15px; text-align: right;"><a href="https://map.naver.com/p/search/런던베이글뮤지엄%20안국점" target="_blank" class="pill-btn naver">導航</a></div></div></div>
+                    
+                    <div class="timeline-section-title">EVENING</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">16:30</div><h3>廣藏市場 (輕食體驗)</h3><p><span class="strategy-text">避開激戰區</span> 人潮適中，免搶位！吃綠豆煎餅、生拌牛肉。</p></div><a href="https://map.naver.com/p/search/광장시장" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card" style="display: block;"><div class="loc-info" style="margin-bottom: 15px;"><div class="time-tag">18:30</div><h3>重磅晚餐二選一</h3></div>
+                        <div class="btn-group-row">
+                            <a href="https://map.naver.com/p/search/종로계림마늘닭" target="_blank" class="pill-btn naver">A. 雞林蒜蓉雞 (重口味)</a>
+                            <a href="https://map.naver.com/p/search/옹시미%20경복궁" target="_blank" class="pill-btn naver">B. 옹시미 麵疙瘩 (清淡)</a>
+                        </div>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day5-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar"><div class="back-btn" onclick="openPage('home-page')">〈</div><div class="page-tag">DAY 5</div><div style="width: 22px;"></div></div>
+                <div class="day-header-text"><h1>汝矣島與明洞</h1><p>3/13 (五) · TREND & SHOPPING</p></div>
+            </div>
+            <div class="content-area">
+                <div class="timeline">
+                    <div class="timeline-section-title">MORNING：現代百貨</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">10:30</div><h3>B2 潮牌探索</h3><p>thisisneverthat 與 TNF，首爾潮流聚集地。</p></div><a href="https://map.naver.com/p/search/더현대%20서울" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">12:00</div><h3>B1 美食廣場</h3><p>一到就先去抽「倫敦貝果」號碼牌。午餐在此解決。</p></div></div></div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">13:30</div><h3>1F 質感選品 ＆ 5F 休息</h3><p>逛 Aesop，接著到 5F 室內森林休息拍照。</p></div></div></div>
+                    
+                    <div class="timeline-section-title">AFTERNOON：首爾站與明洞</div>
+                    <div class="timeline-item"><div class="glass-card"><div class="loc-info"><div class="time-tag">15:30</div><h3>樂天 Outlet (首爾站)</h3><p><span class="strategy-text">精打細算</span> 鎖定 Covernat 和 Satur 特賣！</p></div><a href="https://map.naver.com/p/search/롯데아울렛%20서울역점" target="_blank" class="pill-btn naver">導航</a></div></div>
+                    <div class="timeline-item"><div class="glass-card" style="display: block;"><div class="loc-info" style="padding-right: 0; margin-bottom: 10px;"><div class="time-tag">17:30</div><h3>明洞商圈 掃貨</h3>
+                        <ul class="recommend-list">
+                            <li><b>Adidas / MLB：</b>韓國限定與服飾。</li>
+                            <li><b>THE PLAIN：</b>質感飾品。</li>
+                            <li><b>樂天免稅店：</b>伴手禮與保養品。</li>
+                        </ul>
+                    </div><div style="text-align: right;"><a href="https://map.naver.com/p/search/명동거리" target="_blank" class="pill-btn naver">明洞導航</a></div></div></div>
+                    
+                    <div class="timeline-section-title">EVENING</div>
+                    <div class="timeline-item"><div class="glass-card" style="display: block;"><div class="loc-info" style="margin-bottom: 15px;"><div class="time-tag">19:30</div><h3>晚餐：經典韓式風味</h3><p>選擇一：明洞吃「豬腳小姐」，大口吃肉不趕時間。<br>選擇二：回鐘路吃「蒜蓉辣雞湯」或「麵疙瘩」。</p></div>
+                        <div class="btn-group-row">
+                            <a href="https://map.naver.com/p/search/미쓰족발%20명동점" target="_blank" class="pill-btn naver">明洞: 豬腳小姐</a>
+                            <a href="https://map.naver.com/p/search/종로계림마늘닭" target="_blank" class="pill-btn naver">鐘路: 辣雞湯</a>
+                        </div>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day6-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar">
+                    <div class="back-btn" onclick="openPage('home-page')">〈</div>
+                    <div class="page-tag">DAY 6</div>
+                    <div style="width: 22px;"></div>
+                </div>
+                <div class="day-header-text">
+                    <h1>江南與美食大抉擇</h1>
+                    <p>3/14 (六) · GANGNAM & DINNER</p>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="timeline">
+                    
+                    <div class="timeline-section-title">MORNING：避開週末人潮</div>
+                    
+                    <div class="timeline-item">
+                        <div class="glass-card">
+                            <div class="loc-info">
+                                <div class="time-tag">10:00</div>
+                                <h3>星空圖書館 (COEX)</h3>
+                                <p><span class="strategy-text">早鳥打卡</span> 今天是週末，下午人潮可怕！早上來拍絕美空景。</p>
+                            </div>
+                            <a href="https://map.naver.com/p/search/별마당도서관" target="_blank" class="pill-btn naver">導航</a>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="glass-card">
+                            <div class="loc-info">
+                                <div class="time-tag">11:30</div>
+                                <h3>COEX Mall 漫步與輕食</h3>
+                                <p>隨意吃個午餐或喝咖啡墊胃，保留最大戰力給晚上的大餐！</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-section-title">EVENING：終極晚餐大抉擇</div>
+                    <div style="margin: 0 0 20px 10px; font-size: 13px; color: #666;">
+                        <span class="highlight-text">💡 戰術提醒：</span> 以下都是週末排隊名店，建議 17:00-17:30 提早出發候位！
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="option-card">
+                            <h4>🥩 方案 A：頂級肉食派 (馬場洞)</h4>
+                            <p><b>자연축산 (自然畜産)</b><br>CP 值最高！買好油花韓牛直接上二樓代烤，入口即化。</p>
+                            <div style="text-align: right;"><a href="https://map.naver.com/p/search/마장동%20자연축산" target="_blank" class="pill-btn naver" style="display: inline-block;">前往馬場洞</a></div>
+                        </div>
+                        <div class="option-card">
+                            <h4>🐟 方案 B：海鮮補氣派 (弘大)</h4>
+                            <p><b>一片鰻魚 (風川鰻魚)</b><br>外酥內嫩烤鰻魚包生菜，解膩又補氣，吃完順便逛週末弘大。</p>
+                            <div style="text-align: right;"><a href="https://map.naver.com/p/search/풍천장어%20홍대" target="_blank" class="pill-btn naver" style="display: inline-block;">前往弘大</a></div>
+                        </div>
+                        <div class="option-card">
+                            <h4>🥓 方案 C：人氣豬肉派 (弘大)</h4>
+                            <p><b>鐵鍋泡菜五花肉 / 돼지명가</b><br>泡菜在鐵鍋邊緣煎得焦香絕配！(鐵鍋泡菜有低消三人份肉限制)</p>
+                            <div style="text-align: right;"><a href="https://map.naver.com/p/search/무쇠김치삼겹%20홍대점" target="_blank" class="pill-btn naver" style="display: inline-block;">前往弘大</a></div>
+                        </div>
+                        <div class="option-card">
+                            <h4>🍲 方案 D：暖胃療癒系 (乙支路/中區)</h4>
+                            <p><b>朝朝刀削麵 / 青瓦屋 (血腸湯)</b><br>如果吃膩烤肉，這兩間鮮甜/濃郁的湯頭絕對是腸胃救贖。</p>
+                            <div class="btn-group-row" style="justify-content: flex-end;">
+                                <a href="https://map.naver.com/p/search/조조칼국수%20시청점" target="_blank" class="pill-btn naver">刀削麵</a>
+                                <a href="https://map.naver.com/p/search/청와옥%20을지로3가직영점" target="_blank" class="pill-btn naver">青瓦屋</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day7-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar">
+                    <div class="back-btn" onclick="openPage('home-page')">〈</div>
+                    <div class="page-tag">DAY 7</div>
+                    <div style="width: 22px;"></div>
+                </div>
+                <div class="day-header-text">
+                    <h1>首爾自由探索</h1>
+                    <p>3/15 (日) · FREE STYLE</p>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="glass-card" style="display: block; text-align: center; padding: 40px 20px; margin-top: 20px;">
+                    <div style="font-size: 40px; margin-bottom: 15px;">☕️ 🛍️ 🎧</div>
+                    <h3 style="margin: 0 0 10px 0; color: #1C1C1E; font-size: 18px;">今天是自由發揮的一天！</h3>
+                    <p style="color: #666; font-size: 14px; line-height: 1.6; margin: 0;">
+                        沒有緊湊的行程，享受在首爾的最後一個完整天。<br>
+                        去補齊沒買到的戰利品、找間巷弄咖啡廳發呆，或是二刷你最愛的烤肉店吧！
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="day8-page" class="page">
+            <div class="typo-header">
+                <div class="nav-bar">
+                    <div class="back-btn" onclick="openPage('home-page')">〈</div>
+                    <div class="page-tag">DAY 8</div>
+                    <div style="width: 22px;"></div>
+                </div>
+                <div class="day-header-text">
+                    <h1>滿載而歸</h1>
+                    <p>3/16 (一) · HEADING HOME</p>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="timeline">
+                    <div class="timeline-section-title">MORNING</div>
+                    
+                    <div class="timeline-item">
+                        <div class="glass-card">
+                            <div class="loc-info">
+                                <div class="time-tag">08:00</div>
+                                <h3>出發前往仁川機場</h3>
+                                <p>整理好滿滿的戰利品，搭乘 AREX 機場快線前往機場報到與退稅。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item" style="margin-top: 20px;">
+                        <div class="flight-card" style="margin-bottom: 0; background: #FFFFFF;">
+                            <div class="flight-header">
+                                <div class="flight-airline">EVA AIR · INBOUND</div>
+                                <div class="flight-number">BR 169</div>
+                            </div>
+                            <div class="flight-route">
+                                <div><div class="airport-code">ICN</div><div class="airport-name">仁川 T1</div></div>
+                                <div style="font-size: 20px; color: #D1D1D6;">➔</div>
+                                <div style="text-align: right;"><div class="airport-code">TPE</div><div class="airport-name">桃園 T2</div></div>
+                            </div>
+                            <div class="flight-times">
+                                <div>11:40 啟程</div>
+                                <div>13:30 抵達台灣</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="order-modal" class="order-modal">
+        <div id="menu-view">
+            <div class="order-header">
+                <h2>Solsot 菜單 (솔솥)</h2>
+                <div class="close-order" onclick="closeOrderModal()">✕</div>
+            </div>
+            <div class="menu-list" id="menu-list-container"></div>
+            <div class="confirm-bar">
+                <button class="confirm-btn" onclick="showWaiterMode()">點好了，給店員看 ➔</button>
+            </div>
+        </div>
+        <div id="waiter-view" class="waiter-view">
+            <div class="waiter-msg">
+                안녕하세요! <br>이렇게 주문할게요. 😊<br>
+                <span style="font-size: 14px; font-weight: normal; color: #8E8E93;">(您好，我們要這樣點餐。)</span>
+            </div>
+            <div class="waiter-scroll" id="waiter-order-list"></div>
+            <button class="waiter-back" onclick="backToMenu()">返回修改</button>
+        </div>
+    </div>
+
+    <div id="map-modal" class="map-modal">
+        <div class="map-modal-content">
+            <div class="close-map" onclick="closeMapModal()">✕</div>
+            <img src="IMG_2227.jpg" alt="弘大逛街地圖">
+        </div>
+    </div>
+
+    <script>
+        function openPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.getElementById(pageId).style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function openMapModal() { document.getElementById('map-modal').style.display = 'flex'; }
+        function closeMapModal() { document.getElementById('map-modal').style.display = 'none'; }
+
+        const menuData = [
+            { id: 'm1', zh: '牛排釜飯', kr: '스테이크 솥밥', price: '17,000' },
+            { id: 'm2', zh: '鮭魚釜飯', kr: '연어 솥밥', price: '17,000' },
+            { id: 'm3', zh: '鮑魚釜飯', kr: '전복 솥밥', price: '17,000' },
+            { id: 'm4', zh: '鯛魚干貝釜飯', kr: '도미관자 솥밥', price: '17,000' },
+            { id: 'm5', zh: '泥蚶(血蛤)釜飯', kr: '꼬막 솥밥', price: '14,000' },
+            { id: 'm6', zh: '無骨白帶魚釜飯', kr: '갈치 순살 솥밥', price: '17,000' },
+            { id: 'm7', zh: '鰻魚釜飯', kr: '민물장어 솥밥', price: '25,000' },
+            { id: 'm8', zh: '起司辣炒雞釜飯', kr: '치즈 닭갈비 솥밥', price: '14,000' },
+            { id: 's1', zh: '手工炸蝦', kr: '직접 만든 새우튀김', price: '7,900' },
+            { id: 's2', zh: '油淋雞(炸雞塊)', kr: '유린기', price: '8,500' }
+        ];
+
+        let orderCounts = {};
+
+        function renderMenu() {
+            const container = document.getElementById('menu-list-container');
+            container.innerHTML = '';
+            menuData.forEach(item => {
+                orderCounts[item.id] = 0;
+                const div = document.createElement('div');
+                div.className = 'menu-item';
+                div.innerHTML = `
+                    <div class="menu-text">
+                        <h4>${item.zh}</h4>
+                        <p>${item.kr}</p>
+                        <p class="price">₩${item.price}</p>
+                    </div>
+                    <div class="counter">
+                        <button class="cnt-btn" onclick="changeCount('${item.id}', -1)">-</button>
+                        <div class="cnt-num" id="count-${item.id}">0</div>
+                        <button class="cnt-btn" onclick="changeCount('${item.id}', 1)">+</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function changeCount(id, delta) {
+            let newVal = orderCounts[id] + delta;
+            if (newVal < 0) newVal = 0;
+            orderCounts[id] = newVal;
+            document.getElementById(`count-${id}`).innerText = newVal;
+        }
+
+        function openOrderModal() {
+            document.getElementById('order-modal').style.display = 'block';
+            document.getElementById('menu-view').style.display = 'flex';
+            document.getElementById('waiter-view').style.display = 'none';
+            if(Object.keys(orderCounts).length === 0) renderMenu();
+        }
+        function closeOrderModal() { document.getElementById('order-modal').style.display = 'none'; }
+
+        function showWaiterMode() {
+            let hasOrder = false;
+            let orderHtml = '';
+            menuData.forEach(item => {
+                if (orderCounts[item.id] > 0) {
+                    hasOrder = true;
+                    orderHtml += `<div class="waiter-item"><div>${item.kr}</div><div style="color: #1C1C1E;">x ${orderCounts[item.id]}</div></div>`;
+                }
+            });
+            if (!hasOrder) { alert('尚未選擇餐點喔！'); return; }
+            document.getElementById('waiter-order-list').innerHTML = orderHtml;
+            document.getElementById('menu-view').style.display = 'none';
+            document.getElementById('waiter-view').style.display = 'flex';
+        }
+
+        function backToMenu() {
+            document.getElementById('waiter-view').style.display = 'none';
+            document.getElementById('menu-view').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
